@@ -6,7 +6,10 @@ public sealed record ChangeEvent<T>(
     T? Before,
     T? After,
     DebeziumSource? Source,
-    DateTimeOffset? OccurredAt);
+    DateTimeOffset? OccurredAt)
+{
+    public CdcSourcePosition? SourcePosition { get; init; }
+}
 
 public sealed record ChangeMetadata(
     string Topic,
