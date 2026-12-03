@@ -55,7 +55,10 @@ public sealed class DebeziumEnvelopeParser : IDebeziumEnvelopeParser
             envelope.Before,
             envelope.After,
             envelope.Source,
-            ToDateTimeOffset(envelope.TimestampMilliseconds ?? envelope.Source?.TimestampMilliseconds));
+            ToDateTimeOffset(envelope.TimestampMilliseconds ?? envelope.Source?.TimestampMilliseconds))
+        {
+            SourcePosition = CdcSourcePosition.FromEnvelope(message.Value)
+        };
     }
 
     private static DebeziumEnvelope<T>? DeserializeEnvelope<T>(string value)
