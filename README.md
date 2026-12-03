@@ -126,3 +126,7 @@ See [pipeline, container testing and deployment guide](docs/ci-cd.md).
 ## Performance measurements
 
 See [HTTP p50/p95, throughput and cost benchmark](docs/performance.md).
+
+## Presentation
+
+[Presentation tiếng Việt: CDC & Document QA](docs/presentation/README.md) gồm slide HTML chạy offline và [bản Markdown](docs/presentation/cdc-presentation.md).
