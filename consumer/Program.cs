@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Hosting;
 using CdcConsumer.Infrastructure.Http;
 using Microsoft.Extensions.Configuration;
 using Cdc.Extensions;
