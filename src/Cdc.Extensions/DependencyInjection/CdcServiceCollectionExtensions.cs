@@ -9,24 +9,30 @@ namespace Cdc.Extensions;
 
 public static class CdcServiceCollectionExtensions
 {
-    public static CdcBuilder AddCdc(this IServiceCollection services, IConfiguration configuration)
+    public static CdcBuilder AddCdcCore(this IServiceCollection services)
     {
         if (services.Any(x => x.ServiceType == typeof(CdcBuilder)))
-            throw new InvalidOperationException("AddCdc can only be called once per service collection.");
+            throw new InvalidOperationException("CDC core can only be registered once.");
+        services.TryAddSingleton<IDebeziumEnvelopeParser, DebeziumEnvelopeParser>();
+        services.TryAddSingleton<IChangeDispatcher, ChangeDispatcher>();
+        var builder = new CdcBuilder(services);
+        services.AddSingleton(builder);
+        return builder;
+    }
+
+    public static CdcBuilder AddCdc(this IServiceCollection services, IConfiguration configuration)
+    {
+        var builder = services.AddCdcCore();
         services.AddOptions<KafkaOptions>().Bind(configuration)
             .Validate(options => { options.Validate(); return true; })
             .ValidateOnStart();
         services.AddOptions<KafkaOptions>()
             .Validate<IServiceProvider>((_, provider) => provider.GetServices<ChangeSubscription>().Any(),
                 "At least one CDC topic subscription is required.");
-        services.TryAddSingleton<IDebeziumEnvelopeParser, DebeziumEnvelopeParser>();
-        services.TryAddSingleton<IChangeDispatcher, ChangeDispatcher>();
         services.TryAddSingleton<IKafkaConsumerFactory, KafkaConsumerFactory>();
         services.TryAddSingleton<IDeadLetterProducer, KafkaDeadLetterProducer>();
         services.TryAddSingleton<IKafkaConsumerLoop, KafkaConsumerLoop>();
         services.AddHostedService<CdcConsumerWorker>();
-        var builder = new CdcBuilder(services);
-        services.AddSingleton(builder);
         return builder;
     }
 }
